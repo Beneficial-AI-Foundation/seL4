@@ -1,0 +1,43 @@
+/*
+ * Copyright 2026, Beneficial AI Foundation
+ *
+ * SPDX-License-Identifier: GPL-2.0-only
+ */
+
+/ {
+	chosen {
+		/*
+		* Linux boot log reports starting on CPU0, which is a
+		* Cortex-A520 core (codename: Hayes)
+		*/
+		seL4,boot-cpu = <&{/cpus/cpu@0}>;
+		seL4,elfloader-devices =
+		    &{/uart@db61000},
+		    &{/psci},
+		    &{/timer};
+		seL4,kernel-devices =
+		    &{/uart@db61000},
+		    &{/interrupt-controller@5880000},
+		    &{/timer};
+	};
+
+	uart@db61000 {
+		/*
+		* The UART is a Synopsys DesignWare 8250, so report its
+		* compatible string as such.
+		*/
+		compatible = "goog,goog-dw-apb-uart", "snps,dw-apb-uart";
+	};
+
+        memory@80000000 {
+		/*
+		 * These values are extracted from Linux boot logs,
+		 * reported as "Early memory node ranges".
+		 * Base device tree only provides one 256MB range.
+		 */
+                reg = <0x00 0x80000000 0x00 0x80000000>,
+                      <0x08 0x80000000 0x02 0x80000000>;
+        };
+
+};
+
